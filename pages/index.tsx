@@ -190,7 +190,7 @@ export default function Home() {
             Por que o Hipe?
           </p>
           <h2 className="mt-2 text-2xl font-semibold">
-            Tudo o que seu perfil precisa, sem virar bagunça.
+            Tudo o que seu perfil precisa, sem virar bagunça..
           </h2>
         </div>
 
@@ -217,7 +217,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-foreground/10 py-8 text-center text-xs text-foreground/50">
+      <footer className="border-t border-foregroczund/10 py-8 text-center text-xs text-foreground/50">
         © {new Date().getFullYear()} Hipe. Feito com{" "}
         <Link href="/" className="underline underline-offset-2">
           Hipe
