@@ -4,7 +4,6 @@ import Head from "next/head";
 
 import { ThemeProvider } from "next-themes";
 import Header from "@/components/header";
-import { GoogleOAuthProvider } from "@react-oauth/google";
 import { SessionProvider } from "next-auth/react";
 
 export default function MyApp({
