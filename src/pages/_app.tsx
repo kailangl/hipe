@@ -11,17 +11,19 @@ export default function MyApp({
   pageProps: { session, ...pageProps },
 }: AppProps) {
   return (
-    <SessionProvider session={session}>
-      <ThemeProvider attribute="class">
-        <Head>
-          <link rel="shortcut icon" href="/logo.png" />
-          <title>Hipe</title>
-        </Head>
-        <Header />
-        <div className="mt-20">
-          <Component {...pageProps} />
-        </div>
-      </ThemeProvider>
-    </SessionProvider>
+    <>
+      <Head>
+        <title>Hipe</title>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+      </Head>
+      <SessionProvider session={session}>
+        <ThemeProvider attribute="class">
+          <Header />
+          <div className="mt-20">
+            <Component {...pageProps} />
+          </div>
+        </ThemeProvider>
+      </SessionProvider>
+    </>
   );
 }

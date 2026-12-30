@@ -3,9 +3,11 @@ export type EditorTab = "media" | "profile" | "appearance" | "links";
 export type PreviewDevice = "mobile" | "desktop";
 export type BorderRadiusPreset = "rounded-none" | "rounded-lg" | "rounded-2xl" | "rounded-full";
 export type CardStylePreset = "solid" | "glass" | "outline" | "brutalist";
+export type CardShadowPreset = "none" | "soft" | "hard" | "neon";
 export type BackgroundPreset = "dark" | "light" | "gradient" | "grid" | "custom" | "custom-gradient";
 export type BackgroundPatternPreset = "none" | "dots" | "grid";
 export type FontFamilyPreset = "font-sans" | "font-serif" | "font-mono";
+export type LetterSpacingPreset = "tracking-tight" | "tracking-normal" | "tracking-wide";
 export type HorizontalAlignment = "left" | "center" | "right";
 export type AvatarShapePreset = "rounded-full" | "rounded-2xl" | "rounded-none";
 export type BannerPositionPreset = "top" | "card" | "background" | "hidden";
@@ -13,6 +15,7 @@ export type NameSizePreset = "text-base" | "text-lg" | "text-xl" | "text-2xl";
 export type CardDensityPreset = "compact" | "normal" | "spacious";
 export type LinkIconKey = "globe" | "github" | "youtube" | "instagram" | "mail" | "briefcase" | "code" | "music";
 export type LinkAnimationPreset = "none" | "pulse" | "glow" | "lift";
+export type LinkBlockType = "link" | "header";
 
 export interface ImageTransformConfig {
   imageUrl: string | null;
@@ -45,8 +48,15 @@ export interface AvatarConfig extends ImageTransformConfig {
   hasAccentRing: boolean;
 }
 
+export interface QuickSocialItem {
+  id: string;
+  iconKey: LinkIconKey;
+  url: string;
+}
+
 export interface ProfileLinkItem {
   id: string;
+  blockType?: LinkBlockType;
   label: string;
   url: string;
   iconKey: LinkIconKey;
@@ -55,6 +65,8 @@ export interface ProfileLinkItem {
   badgeText?: string;
   customBgColor?: string | null;
   customTextColor?: string | null;
+  customBorderColor?: string | null;
+  textAlign?: "left" | "center";
   animationEffect?: LinkAnimationPreset;
   fullWidth?: boolean;
   isVisible?: boolean;
@@ -67,19 +79,27 @@ export interface ProfileEditorState {
   biography: string;
   statusText: string;
   isVerified: boolean;
+  isNameGradient: boolean;
+  hasProfileCard: boolean;
   nameSize: NameSizePreset;
+  letterSpacing: LetterSpacingPreset;
   accentColorHex: string;
+  secondaryAccentHex: string;
   backgroundPreset: BackgroundPreset;
   backgroundPattern: BackgroundPatternPreset;
+  hasAmbientGlow: boolean;
   customBackgroundHex: string;
   customGradientEndHex: string;
   gradientAngleDeg: number;
   customTextColorHex: string;
   cardStylePreset: CardStylePreset;
+  cardShadowPreset: CardShadowPreset;
   borderRadiusPreset: BorderRadiusPreset;
   cardDensity: CardDensityPreset;
   linksGapPx: number;
+  contentMaxWidthPx: number;
   fontFamilyPreset: FontFamilyPreset;
+  quickSocials: QuickSocialItem[];
   banner: BannerConfig;
   avatar: AvatarConfig;
   links: ProfileLinkItem[];
