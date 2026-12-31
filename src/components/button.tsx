@@ -107,11 +107,11 @@ export function ButtonN({
   onClick,
 }: ButtonProps) {
   const baseClasses =
-    "inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-zinc-950 sm:w-auto";
+    "inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold transition-all duration-200 sm:w-auto";
 
   const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
     default:
-      "border-2 border-zinc-200 bg-white text-zinc-700 hover:border-violet-300 hover:bg-violet-50 focus:ring-violet-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-violet-500 dark:hover:bg-zinc-800 dark:focus:ring-violet-700",
+      "border-2 border-zinc-200 bg-white text-zinc-700 hover:border-violet-300 hover:bg-violet-50  dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-violet-500 dark:hover:bg-zinc-800",
     link: "bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-[0_10px_30px_-12px_rgba(124,58,237,0.55)] hover:-translate-y-0.5 hover:from-violet-500 hover:to-fuchsia-400 focus:ring-violet-400 dark:shadow-[0_10px_30px_-12px_rgba(124,58,237,0.75)] dark:focus:ring-violet-600",
     loading:
       "cursor-wait border-2 border-zinc-200 bg-zinc-100 text-zinc-500 focus:ring-zinc-300 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:focus:ring-zinc-600",
