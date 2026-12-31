@@ -36,10 +36,69 @@ import {
   FlipHorizontal2,
   Contrast,
   Globe,
+  Link2,
+  Compass,
+  MapPin,
+  Calendar,
+  Clock,
+  Bookmark,
+  Search,
+  Home,
+  Flame,
+  Star,
+  Heart,
+  Zap,
+  Award,
+  Trophy,
+  Crown,
+  Gift,
   Mail,
+  MessageCircle,
+  MessageSquare,
+  Phone,
+  Send,
+  Share2,
+  Bell,
+  Users,
+  Hash,
   Briefcase,
   Code2,
+  Terminal,
+  Cpu,
+  Database,
+  FolderOpen,
+  FileText,
+  BookOpen,
+  GraduationCap,
+  Rocket,
+  TrendingUp,
+  Store,
+  ShoppingBag,
+  ShoppingCart,
+  CreditCard,
+  Wallet,
+  DollarSign,
+  Tag,
+  Ticket,
+  Percent,
+  Coffee,
+  Play,
+  Video,
+  Film,
   Music,
+  Headphones,
+  Mic,
+  Podcast,
+  Radio,
+  Camera,
+  PenTool,
+  Gamepad2,
+  Tv,
+  Rss,
+  Newspaper,
+  Utensils,
+  Dumbbell,
+  Plane,
   Copy,
   Eye,
   EyeOff,
@@ -107,14 +166,92 @@ const LINK_COLOR_SWATCHES = [
 ];
 
 const LINK_ICON_REGISTRY: Record<LinkIconKey, React.ReactNode> = {
+  // Gerais / Web
   globe: <Globe size={14} />,
-  github: <Code2 size={14} />,
-  youtube: <Music size={14} />,
-  instagram: <Sparkles size={14} />,
+  link: <Link2 size={14} />,
+  compass: <Compass size={14} />,
+  location: <MapPin size={14} />,
+  calendar: <Calendar size={14} />,
+  clock: <Clock size={14} />,
+  bookmark: <Bookmark size={14} />,
+  search: <Search size={14} />,
+  home: <Home size={14} />,
+
+  // Destaque / Reações
+  sparkles: <Sparkles size={14} />,
+  flame: <Flame size={14} />,
+  star: <Star size={14} />,
+  heart: <Heart size={14} />,
+  zap: <Zap size={14} />,
+  award: <Award size={14} />,
+  trophy: <Trophy size={14} />,
+  crown: <Crown size={14} />,
+  gift: <Gift size={14} />,
+
+  // Contato & Social
   mail: <Mail size={14} />,
+  whatsapp: <MessageCircle size={14} />,
+  message: <MessageSquare size={14} />,
+  phone: <Phone size={14} />,
+  telegram: <Send size={14} />,
+  share: <Share2 size={14} />,
+  bell: <Bell size={14} />,
+  users: <Users size={14} />,
+  user: <User size={14} />,
+  atsign: <AtSign size={14} />,
+  hash: <Hash size={14} />,
+
+  // Trabalho, Dev & Portfólio
   briefcase: <Briefcase size={14} />,
+  github: <Code2 size={14} />,
   code: <Code2 size={14} />,
+  terminal: <Terminal size={14} />,
+  cpu: <Cpu size={14} />,
+  database: <Database size={14} />,
+  layers: <Layers size={14} />,
+  grid: <LayoutGrid size={14} />,
+  folder: <FolderOpen size={14} />,
+  file: <FileText size={14} />,
+  book: <BookOpen size={14} />,
+  education: <GraduationCap size={14} />,
+  rocket: <Rocket size={14} />,
+  trending: <TrendingUp size={14} />,
+
+  // Comércio, Loja & Pagamento
+  store: <Store size={14} />,
+  shop: <ShoppingBag size={14} />,
+  cart: <ShoppingCart size={14} />,
+  card: <CreditCard size={14} />,
+  wallet: <Wallet size={14} />,
+  money: <DollarSign size={14} />,
+  tag: <Tag size={14} />,
+  ticket: <Ticket size={14} />,
+  discount: <Percent size={14} />,
+  coffee: <Coffee size={14} />,
+
+  // Mídia, Criadores & Entretenimento
+  instagram: <Camera size={14} />,
+  youtube: <Play size={14} />,
+  video: <Video size={14} />,
+  film: <Film size={14} />,
   music: <Music size={14} />,
+  headphones: <Headphones size={14} />,
+  mic: <Mic size={14} />,
+  podcast: <Podcast size={14} />,
+  radio: <Radio size={14} />,
+  camera: <Camera size={14} />,
+  image: <ImageIcon size={14} />,
+  palette: <Palette size={14} />,
+  design: <PenTool size={14} />,
+  game: <Gamepad2 size={14} />,
+  tv: <Tv size={14} />,
+  rss: <Rss size={14} />,
+  news: <Newspaper size={14} />,
+
+  // Estilo de vida
+  food: <Utensils size={14} />,
+  fitness: <Dumbbell size={14} />,
+  travel: <Plane size={14} />,
 };
 
 const QUICK_THEME_PRESETS: {
@@ -359,6 +496,129 @@ function loadSavedEditorState(): ProfileEditorState {
 // ============================================================================
 // SUB-COMPONENTS
 // ============================================================================
+
+function IconPickerDropdown({
+  value,
+  onChange,
+}: {
+  value: LinkIconKey;
+  onChange: (nextIcon: LinkIconKey) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isOpen]);
+
+  const iconKeys = Object.keys(LINK_ICON_REGISTRY) as LinkIconKey[];
+  const filteredKeys = iconKeys.filter((key) =>
+    key.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+
+  return (
+    <div ref={containerRef} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={`flex items-center gap-1.5 bg-zinc-950 border rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 transition-colors min-w-[110px] justify-between ${
+          isOpen
+            ? "border-purple-500"
+            : "border-zinc-800 hover:border-zinc-700"
+        }`}
+      >
+        <span className="flex items-center gap-1.5 truncate">
+          <span className="text-purple-400 shrink-0">
+            {LINK_ICON_REGISTRY[value] ?? <Globe size={14} />}
+          </span>
+          <span className="capitalize truncate">{value}</span>
+        </span>
+        <ChevronDown
+          size={12}
+          className={`text-zinc-500 transition-transform ${
+            isOpen ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {isOpen && (
+        <div className="absolute left-0 top-full mt-1.5 z-50 w-56 rounded-xl border border-zinc-700 bg-zinc-900 shadow-2xl overflow-hidden">
+          <div className="p-2 border-b border-zinc-800">
+            <div className="relative flex items-center">
+              <Search
+                size={12}
+                className="absolute left-2.5 text-zinc-500 pointer-events-none"
+              />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Buscar ícone..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-lg pl-7 pr-2.5 py-1.5 text-[11px] text-zinc-200 outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5">
+            {filteredKeys.length === 0 ? (
+              <p className="text-[11px] text-zinc-500 text-center py-3">
+                Nenhum ícone encontrado
+              </p>
+            ) : (
+              filteredKeys.map((key) => {
+                const selected = key === value;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => {
+                      onChange(key);
+                      setIsOpen(false);
+                      setQuery("");
+                    }}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                      selected
+                        ? "bg-purple-500/20 text-purple-200 border border-purple-500/40"
+                        : "text-zinc-300 hover:bg-zinc-800 border border-transparent"
+                    }`}
+                  >
+                    <span
+                      className={`shrink-0 ${
+                        selected ? "text-purple-400" : "text-zinc-400"
+                      }`}
+                    >
+                      {LINK_ICON_REGISTRY[key]}
+                    </span>
+                    <span className="capitalize truncate">{key}</span>
+                    {selected && (
+                      <Check
+                        size={12}
+                        className="ml-auto text-purple-400 shrink-0"
+                      />
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function FocalPointSelector({
   transform,
@@ -1681,31 +1941,19 @@ export default function ProfileStudioEditor() {
                   <div className="space-y-2">
                     {editorState.quickSocials.map((soc) => (
                       <div key={soc.id} className="flex items-center gap-2">
-                        <select
+                        <IconPickerDropdown
                           value={soc.iconKey}
-                          onChange={(e) =>
+                          onChange={(nextIcon) =>
                             updateEditorState((prev) => ({
                               ...prev,
                               quickSocials: prev.quickSocials.map((item) =>
                                 item.id === soc.id
-                                  ? {
-                                      ...item,
-                                      iconKey: e.target.value as LinkIconKey,
-                                    }
+                                  ? { ...item, iconKey: nextIcon }
                                   : item,
                               ),
                             }))
                           }
-                          className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-300 outline-none"
-                        >
-                          {(
-                            Object.keys(LINK_ICON_REGISTRY) as LinkIconKey[]
-                          ).map((key) => (
-                            <option key={key} value={key}>
-                              {key}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         <input
                           type="text"
                           value={soc.url}
@@ -2396,27 +2644,16 @@ export default function ProfileStudioEditor() {
                             </div>
                           ) : (
                             <>
-                              <select
+                              <IconPickerDropdown
                                 value={linkItem.iconKey}
-                                onChange={(e) =>
+                                onChange={(nextIcon) =>
                                   handleUpdateLinkField(
                                     linkItem.id,
                                     "iconKey",
-                                    e.target.value as LinkIconKey,
+                                    nextIcon,
                                   )
                                 }
-                                className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-300 outline-none"
-                              >
-                                {(
-                                  Object.keys(
-                                    LINK_ICON_REGISTRY,
-                                  ) as LinkIconKey[]
-                                ).map((key) => (
-                                  <option key={key} value={key}>
-                                    {key}
-                                  </option>
-                                ))}
-                              </select>
+                              />
 
                               <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <input
