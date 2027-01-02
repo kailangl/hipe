@@ -1,10 +1,9 @@
 import type { AppProps } from "next/app";
-import "../globals.css";
 import Head from "next/head";
-
+import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "next-themes";
 import Header from "@/components/header";
-import { SessionProvider } from "next-auth/react";
+import "../globals.css";
 
 export default function MyApp({
   Component,
@@ -17,11 +16,9 @@ export default function MyApp({
         <link rel="icon" href="/favicon.ico" sizes="any" />
       </Head>
       <SessionProvider session={session}>
-        <ThemeProvider attribute="class">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <Header />
-          <div className="mt-20">
-            <Component {...pageProps} />
-          </div>
+          <Component {...pageProps} />
         </ThemeProvider>
       </SessionProvider>
     </>

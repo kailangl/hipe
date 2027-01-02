@@ -1,7 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { signIn, useSession } from "next-auth/react";
 import { Reorder } from "framer-motion";
 import Markdown from "react-markdown";
 import {
+  CloudUpload,
+  Loader2,
   AtSign,
   Image as ImageIcon,
   User,
@@ -785,6 +789,7 @@ function RangeControl({
 // ============================================================================
 
 export default function ProfileStudioEditor() {
+  const { status: sessionStatus } = useSession();
   const [historyStack, setHistoryStack] = useState<ProfileEditorState[]>(() => [
     loadSavedEditorState(),
   ]);
@@ -795,8 +800,74 @@ export default function ProfileStudioEditor() {
   const [previewDevice, setPreviewDevice] = useState<PreviewDevice>("mobile");
   const [expandedLinkId, setExpandedLinkId] = useState<string | null>(null);
   const [isExportSuccess, setIsExportSuccess] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const hasLoadedDbRef = useRef(false);
 
   const importInputRef = useRef<HTMLInputElement>(null);
+
+  // Carrega o perfil salvo no banco quando autenticado
+  useEffect(() => {
+    if (sessionStatus !== "authenticated" || hasLoadedDbRef.current) return;
+    hasLoadedDbRef.current = true;
+
+    let active = true;
+    fetch("/api/profile")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.savedInDb || !data?.profile) return;
+        setHistoryStack([data.profile]);
+        setHistoryPointer(0);
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data.profile));
+        } catch {
+          // Ignore quota exceeded errors
+        }
+      })
+      .catch(() => {
+        // Fallback silencioso para o localStorage
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [sessionStatus]);
+
+  const handleSaveToDatabase = async () => {
+    if (sessionStatus !== "authenticated") {
+      signIn("google");
+      return;
+    }
+
+    setSaveStatus("saving");
+    setSaveError(null);
+    try {
+      const response = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ editorState }),
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload?.error || "Não foi possível salvar o perfil.");
+      }
+
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(editorState));
+      } catch {
+        // Ignore quota exceeded errors
+      }
+      setSaveStatus("saved");
+      setTimeout(() => setSaveStatus("idle"), 2500);
+    } catch (err) {
+      setSaveStatus("error");
+      setSaveError(
+        err instanceof Error ? err.message : "Erro ao salvar no banco.",
+      );
+    }
+  };
 
   const canUndo = historyPointer > 0;
   const canRedo = historyPointer < historyStack.length - 1;
@@ -1169,9 +1240,9 @@ export default function ProfileStudioEditor() {
   return (
     <>
       <Head>
-        <title>First Post</title>
+        <title>Editor · Hipe</title>
       </Head>
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
+      <div className="min-h-screen bg-zinc-950 pt-20 text-zinc-100 flex flex-col">
         {/* TOP TOOLBAR */}
         <header className="border-b border-zinc-800/80 px-5 py-2.5 flex items-center justify-between flex-wrap gap-2 max-w-[1600px] w-full mx-auto">
           <span className="text-xs font-semibold tracking-wide text-zinc-300 flex items-center gap-2">
@@ -1225,8 +1296,47 @@ export default function ProfileStudioEditor() {
             >
               <RotateCcw size={12} /> Resetar
             </button>
+            <Link
+              href="/profile"
+              className="px-2.5 py-1.5 rounded-lg border border-zinc-800 bg-zinc-900 text-[11px] text-zinc-200 hover:border-zinc-700 hover:text-white flex items-center gap-1"
+            >
+              <ExternalLink size={12} /> Ver perfil
+            </Link>
+            <button
+              onClick={handleSaveToDatabase}
+              disabled={saveStatus === "saving"}
+              title={
+                saveError ??
+                (sessionStatus === "authenticated"
+                  ? "Salvar alterações no banco de dados"
+                  : "Entre com Google para salvar na nuvem")
+              }
+              className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-500 text-[11px] font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-60 flex items-center gap-1.5"
+            >
+              {saveStatus === "saving" ? (
+                <Loader2 size={12} className="animate-spin" />
+              ) : saveStatus === "saved" ? (
+                <Check size={12} />
+              ) : (
+                <CloudUpload size={12} />
+              )}
+              {saveStatus === "saving"
+                ? "Salvando..."
+                : saveStatus === "saved"
+                  ? "Salvo no perfil!"
+                  : sessionStatus === "authenticated"
+                    ? "Salvar perfil"
+                    : "Entrar para salvar"}
+            </button>
           </div>
         </header>
+        {saveError && (
+          <div className="mx-auto w-full max-w-[1600px] px-5 pt-2">
+            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-300">
+              {saveError}
+            </div>
+          </div>
+        )}
 
         {/* SPLIT-SCREEN WORKSPACE */}
         <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 max-w-[1600px] w-full mx-auto">
@@ -3319,7 +3429,7 @@ export default function ProfileStudioEditor() {
                     </span>
                   )}
 
-                  <div className="mt-2.5 text-xs opacity-80 max-w-xs leading-relaxed break-words">
+                  <div className="mt-2.5 text-xs opacity-80 max-w-xs leading-relaxed wrap-break-words">
                     <Markdown>
                       {editorState.biography || "Sua biografia aparecerá aqui."}
                     </Markdown>

@@ -19,3 +19,31 @@
   --color-base: #393a37;
   --color-roxo: #496ddb;
 }
+
+@keyframes hipe-outline-flow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.hipe-gradient-outline {
+  background: linear-gradient(
+    110deg,
+    #7c3aed 0%,
+    #a855f7 30%,
+    #f97316 70%,
+    #fbbf24 100%
+  );
+  background-size: 220% 220%;
+  animation: hipe-outline-flow 4s ease infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 2px;
+}
